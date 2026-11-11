@@ -1,6 +1,0 @@
-// CSC231 - Recycling Reward System
-// TODO: Implement according to the MS2 UML.
-
-public class CollectionStaff extends User {
-
-}
