@@ -1,3 +1,4 @@
+
 // CSC231 - Recycling Reward System
 
 public class Metal extends RecyclableMaterial {
@@ -7,9 +8,8 @@ public class Metal extends RecyclableMaterial {
 
     // Default constructor
     public Metal() {
-        super();
-        metalType = "";
-        recyclingCategory = "";
+        this("METAL-UNKNOWN", 0.0, 0.0,
+             "Unspecified", "Metal");
     }
 
     // Parameterized constructor
@@ -18,8 +18,8 @@ public class Metal extends RecyclableMaterial {
                  String recyclingCategory) {
 
         super(materialID, weight, pointsPerUnit);
-        this.metalType = metalType;
-        this.recyclingCategory = recyclingCategory;
+        setMetalType(metalType);
+        setRecyclingCategory(recyclingCategory);
     }
 
     // Getters
@@ -33,11 +33,22 @@ public class Metal extends RecyclableMaterial {
 
     // Setters
     public void setMetalType(String metalType) {
-        this.metalType = metalType;
+        if (metalType == null || metalType.trim().isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Metal type cannot be empty.");
+        }
+
+        this.metalType = metalType.trim();
     }
 
     public void setRecyclingCategory(String recyclingCategory) {
-        this.recyclingCategory = recyclingCategory;
+        if (recyclingCategory == null ||
+                recyclingCategory.trim().isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Recycling category cannot be empty.");
+        }
+
+        this.recyclingCategory = recyclingCategory.trim();
     }
 
     // Calculate points
