@@ -1,38 +1,36 @@
 
-public class User {
+public class User extends Person {
 
     // Attributes
     private int userId;
-    private String name;
-    private String email;
     private String password;
     protected String role;
 
     // Default constructor
     public User() {
+        super();
         role = "User";
     }
 
     // Parameterized constructor
     public User(int userId, String name, String email, String password) {
+        super(name, email);
         this.userId = userId;
-        this.name = name;
-        this.email = email;
         this.password = password;
         this.role = "User";
     }
 
     // Login method
     public boolean login(String email, String password) {
-        return this.email != null
+        return getEmail() != null
                 && this.password != null
-                && this.email.equals(email)
+                && getEmail().equals(email)
                 && this.password.equals(password);
     }
 
     // Logout method
     public void logout() {
-        System.out.println(name + " logged out.");
+        System.out.println(getName() + " logged out.");
     }
 
     // Update profile
@@ -42,22 +40,14 @@ public class User {
             return false;
         }
 
-        this.name = name;
-        this.email = email;
+        setName(name);
+        setEmail(email);
         return true;
     }
 
     // Getters
     public int getUserId() {
         return userId;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public String getEmail() {
-        return email;
     }
 
     public String getRole() {
