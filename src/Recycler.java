@@ -23,6 +23,7 @@ public class Recycler extends User {
         recordCount = 0;
     }
 
+    // Register recycler
     public boolean register(User[] existingUsers) {
         if (existingUsers == null) {
             return false;
@@ -31,7 +32,9 @@ public class Recycler extends User {
         for (User user : existingUsers) {
             if (user != null &&
                 (user.getUserId() == getUserId() ||
-                 user.getEmail().equalsIgnoreCase(getEmail()))) {
+                 (user.getEmail() != null &&
+                  getEmail() != null &&
+                  user.getEmail().equalsIgnoreCase(getEmail())))) {
                 return false;
             }
         }
@@ -44,6 +47,7 @@ public class Recycler extends User {
         return role;
     }
 
+    // Submit material
     public boolean submitMaterial(RecyclableMaterial material,
                                   double weight) {
         if (material == null || !validateWeight(weight)) {
@@ -57,6 +61,7 @@ public class Recycler extends User {
         return addRecyclingRecord(record);
     }
 
+    // Submit material with record ID
     public boolean submitMaterial(RecyclableMaterial material,
                                   double weight, int recordId) {
         if (material == null || !validateWeight(weight) ||
@@ -71,6 +76,7 @@ public class Recycler extends User {
         return addRecyclingRecord(record);
     }
 
+    // Add recycling record
     public boolean addRecyclingRecord(RecyclingRecord record) {
         if (record == null ||
             recordCount >= recyclingHistory.length) {
@@ -86,6 +92,7 @@ public class Recycler extends User {
         return true;
     }
 
+    // Find record by ID
     public RecyclingRecord findRecordById(int recordId) {
         for (int i = 0; i < recordCount; i++) {
             if (recyclingHistory[i].getRecordId() == recordId) {
@@ -96,17 +103,22 @@ public class Recycler extends User {
         return null;
     }
 
+    // View recycling history
     public void viewRecyclingHistory() {
         for (int i = 0; i < recordCount; i++) {
-            System.out.println(recyclingHistory[i].getRecordId()
-                + " - " + recyclingHistory[i].getStatus());
+            System.out.println(
+                recyclingHistory[i].getRecordId()
+                + " - " + recyclingHistory[i].getStatus()
+            );
         }
     }
 
+    // Get points balance
     public int getPointsBalance() {
         return pointsBalance;
     }
 
+    // Credit approved record
     public boolean creditApprovedRecord(RecyclingRecord record) {
         if (record == null || !record.markPointsCredited()) {
             return false;
@@ -116,6 +128,7 @@ public class Recycler extends User {
         return true;
     }
 
+    // Redeem reward
     public boolean redeemReward(Reward reward) {
         if (reward == null) {
             return false;
@@ -132,8 +145,8 @@ public class Recycler extends User {
         return true;
     }
 
+    // Validate weight
     public boolean validateWeight(double weight) {
-    return Double.isFinite(weight) && weight > 0;
-}
+        return Double.isFinite(weight) && weight > 0;
     }
-
+}
