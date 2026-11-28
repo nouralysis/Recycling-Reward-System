@@ -133,6 +133,7 @@ public class Recycler extends User {
     }
 
     public boolean validateWeight(double weight) {
-        return weight > 0;
-    }
+    return Double.isFinite(weight) && weight > 0;
 }
+    }
+
