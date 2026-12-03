@@ -1,6 +1,4 @@
 
-// CSC231 - Recycling Reward System
-
 import java.util.Scanner;
 
 public class Main {
@@ -22,49 +20,38 @@ public class Main {
                 3, "Staff", "staff@example.com",
                 "Staff123", "S01", "Morning");
 
-        // Register users
-        admin.addUser(admin);
-        admin.addUser(staff);
+        User regularUser = new User(
+                4, "Regular User",
+                "user@example.com", "User123");
 
-        if (!recycler.register(new User[]{admin, staff})
-                || !admin.addUser(recycler)) {
+        // Register users
+        if (!admin.addUser(recycler)
+                || !admin.addUser(staff)
+                || !admin.addUser(regularUser)) {
 
             System.out.println("Registration failed.");
             input.close();
             return;
         }
 
-        // Login
-        if (!recycler.login("recycler@example.com",
-                            "Recycle123")) {
-
-            System.out.println("Login failed.");
-            input.close();
-            return;
-        }
-
         // Create recyclable materials
         RecyclableMaterial[] materials = {
-
             new Paper("P01", 0.0, 3.0,
-                      "Cardboard", "Paper"),
-
+                    "Cardboard", "Paper"),
             new Plastic("PL01", 0.0, 5.0,
-                        "PET", "Plastic"),
-
+                    "PET", "Plastic"),
             new Metal("M01", 0.0, 10.0,
-                      "Aluminum", "Metal")
+                    "Aluminum", "Metal")
         };
 
         // Create available rewards
         Reward[] rewards = {
-
             new Reward(1, "Reusable Bag", 20, 5),
             new Reward(2, "Water Bottle", 50, 3),
             new Reward(3, "Gift Voucher", 100, 2)
         };
 
-        // Add materials and rewards
+        // Add materials and rewards to Admin
         for (RecyclableMaterial material : materials) {
             admin.addMaterial(material);
         }
@@ -73,114 +60,414 @@ public class Main {
             admin.addReward(reward);
         }
 
-        System.out.println("====================================");
-        System.out.println(" WELCOME TO RECYCLING REWARD SYSTEM");
-        System.out.println("====================================");
-
-        int choice = 0;
         int nextRecordId = 1;
 
-        do {
+        System.out.println("====================================");
+        System.out.println("  RECYCLING REWARD SYSTEM");
+        System.out.println("====================================");
 
-            displayMenu();
+        // Main login loop
+        while (true) {
 
-            if (!input.hasNextLine()) {
+            System.out.println("\n========== LOGIN MENU ==========");
+            System.out.println("1. Login");
+            System.out.println("0. Exit");
+            System.out.print("Enter choice: ");
+
+            String loginChoice = input.nextLine().trim();
+
+            if (loginChoice.equals("0")) {
+                System.out.println("Goodbye!");
                 break;
             }
 
-            try {
+            if (!loginChoice.equals("1")) {
+                System.out.println("Invalid choice.");
+                continue;
+            }
 
-                choice = Integer.parseInt(
-                        input.nextLine().trim());
+            // Get login information
+            System.out.print("Enter email: ");
+            String email = input.nextLine().trim();
 
-                switch (choice) {
+            System.out.print("Enter password: ");
+            String password = input.nextLine();
 
-                    case 1:
-                        if (submitMaterial(input, recycler,
-                                materials, nextRecordId)) {
+            User loggedInUser = null;
 
-                            nextRecordId++;
-                        }
-                        break;
+            // Authenticate Admin
+            if (admin.login(email, password)) {
+                loggedInUser = admin;
+            } else {
 
-                    case 2:
-                        reviewSubmission(input, recycler, staff);
-                        break;
+                // Search registered users
+                User foundUser = admin.searchUser(email);
 
-                    case 3:
-                        System.out.println("Current points balance: "
-                                + recycler.getPointsBalance());
-                        break;
-
-                    case 4:
-                        System.out.println("\n--- Recycling History ---");
-                        recycler.viewRecyclingHistory();
-                        break;
-
-                    case 5:
-                        redeemReward(input, recycler, rewards);
-                        break;
-
-                    case 6:
-                        System.out.println("Thank you for recycling!");
-                        break;
-
-                    default:
-                        System.out.println("Invalid choice. Try again.");
+                if (foundUser != null
+                        && foundUser.login(email, password)) {
+                    loggedInUser = foundUser;
                 }
-
-            } catch (NumberFormatException e) {
-
-                System.out.println(
-                        "Invalid input. Enter a valid number.");
-
-            } catch (IllegalArgumentException e) {
-
-                System.out.println("Error: " + e.getMessage());
-
-            } catch (java.util.NoSuchElementException e) {
-
-                break;
             }
 
-        } while (choice != 6);
+            // Check login result
+            if (loggedInUser == null) {
+                System.out.println("Invalid email or password.");
+                continue;
+            }
 
-        recycler.logout();
-        System.out.println("Goodbye!");
+            System.out.println("\nLogin successful!");
+            System.out.println("Welcome, " + loggedInUser.getName());
+            System.out.println("Role: " + loggedInUser.getRole());
+
+            boolean loggedIn = true;
+
+            // Role-based dashboards
+            while (loggedIn) {
+
+                try {
+
+                    // ADMIN DASHBOARD
+                    if (loggedInUser instanceof Admin) {
+
+                        System.out.println("\n========== ADMIN DASHBOARD ==========");
+                        System.out.println("1. Update Material Points");
+                        System.out.println("2. Update Reward Points");
+                        System.out.println("3. Delete Recycling Material");
+                        System.out.println("4. View Available Materials");
+                        System.out.println("5. Logout");
+
+                        System.out.print("Enter choice: ");
+
+                        int choice = Integer.parseInt(
+                                input.nextLine().trim());
+
+                        switch (choice) {
+
+                            case 1:
+                                System.out.print("Enter Material ID: ");
+                                String materialId = input.nextLine().trim();
+
+                                System.out.print("Enter new points value: ");
+                                double points = Double.parseDouble(
+                                        input.nextLine().trim());
+
+                                if (admin.updatePointValue(
+                                        materialId, points)) {
+                                    System.out.println(
+                                            "Material points updated successfully.");
+                                } else {
+                                    System.out.println("Update failed.");
+                                }
+                                break;
+
+                            case 2:
+                                System.out.print("Enter Reward ID: ");
+                                int rewardId = Integer.parseInt(
+                                        input.nextLine().trim());
+
+                                System.out.print("Enter new required points: ");
+                                int newPoints = Integer.parseInt(
+                                        input.nextLine().trim());
+
+                                if (admin.updateRewardPoints(
+                                        rewardId, newPoints)) {
+                                    System.out.println(
+                                            "Reward points updated successfully.");
+                                } else {
+                                    System.out.println("Update failed.");
+                                }
+                                break;
+
+                            case 3:
+                                System.out.println(
+                                        "\n--- Available Materials ---");
+                                displayAvailableMaterials(materials);
+
+                                System.out.print(
+                                        "Enter Material ID to delete: ");
+
+                                String materialIdToDelete =
+                                        input.nextLine().trim();
+
+                                if (admin.removeMaterial(
+                                        materialIdToDelete)) {
+
+                                    // Also remove it from the main system list
+                                    materials = removeMaterialFromArray(
+                                            materials, materialIdToDelete);
+
+                                    System.out.println(
+                                            "Material deleted successfully.");
+                                    System.out.println(
+                                            "It is no longer available to users.");
+
+                                } else {
+
+                                    System.out.println(
+                                            "Material not found. Deletion failed.");
+                                }
+                                break;
+
+                            case 4:
+                                displayAvailableMaterials(materials);
+                                break;
+
+                            case 5:
+                                loggedInUser.logout();
+                                loggedIn = false;
+                                System.out.println(
+                                        "Logged out successfully.");
+                                break;
+
+                            default:
+                                System.out.println("Invalid choice.");
+                        }
+                    }
+
+                    // RECYCLER DASHBOARD
+                    else if (loggedInUser instanceof Recycler) {
+
+                        System.out.println("\n========== RECYCLER DASHBOARD ==========");
+                        System.out.println("1. Submit Recycling Material");
+                        System.out.println("2. View Points Balance");
+                        System.out.println("3. View Recycling History");
+                        System.out.println("4. Redeem Reward");
+                        System.out.println("5. Logout");
+
+                        System.out.print("Enter choice: ");
+
+                        int choice = Integer.parseInt(
+                                input.nextLine().trim());
+
+                        switch (choice) {
+
+                            case 1:
+                                if (submitMaterial(
+                                        input, recycler,
+                                        materials, nextRecordId)) {
+                                    nextRecordId++;
+                                }
+                                break;
+
+                            case 2:
+                                System.out.println(
+                                        "Points: "
+                                        + recycler.getPointsBalance());
+                                break;
+
+                            case 3:
+                                System.out.println(
+                                        "\n--- Recycling History ---");
+                                recycler.viewRecyclingHistory();
+                                break;
+
+                            case 4:
+                                redeemReward(input, recycler, rewards);
+                                break;
+
+                            case 5:
+                                loggedInUser.logout();
+                                loggedIn = false;
+                                System.out.println(
+                                        "Logged out successfully.");
+                                break;
+
+                            default:
+                                System.out.println("Invalid choice.");
+                        }
+                    }
+
+                    // COLLECTION STAFF DASHBOARD
+                    else if (loggedInUser instanceof CollectionStaff) {
+
+                        System.out.println("\n========== STAFF DASHBOARD ==========");
+                        System.out.println("1. Review Submission");
+                        System.out.println("2. Logout");
+
+                        System.out.print("Enter choice: ");
+
+                        int choice = Integer.parseInt(
+                                input.nextLine().trim());
+
+                        switch (choice) {
+
+                            case 1:
+                                reviewSubmission(
+                                        input, recycler, staff);
+                                break;
+
+                            case 2:
+                                loggedInUser.logout();
+                                loggedIn = false;
+                                System.out.println(
+                                        "Logged out successfully.");
+                                break;
+
+                            default:
+                                System.out.println("Invalid choice.");
+                        }
+                    }
+
+                    // REGULAR USER DASHBOARD
+                    else {
+
+                        System.out.println("\n========== USER DASHBOARD ==========");
+                        System.out.println("1. View Profile");
+                        System.out.println("2. View Available Materials");
+                        System.out.println("3. Logout");
+
+                        System.out.print("Enter choice: ");
+
+                        int choice = Integer.parseInt(
+                                input.nextLine().trim());
+
+                        switch (choice) {
+
+                            case 1:
+                                System.out.println("\n--- User Profile ---");
+                                System.out.println(
+                                        "Name: " + loggedInUser.getName());
+                                System.out.println(
+                                        "Email: " + loggedInUser.getEmail());
+                                System.out.println(
+                                        "Role: " + loggedInUser.getRole());
+                                break;
+
+                            case 2:
+                                displayAvailableMaterials(materials);
+                                break;
+
+                            case 3:
+                                loggedInUser.logout();
+                                loggedIn = false;
+                                System.out.println(
+                                        "Logged out successfully.");
+                                break;
+
+                            default:
+                                System.out.println("Invalid choice.");
+                        }
+                    }
+
+                } catch (NumberFormatException e) {
+
+                    System.out.println(
+                            "Invalid input. Enter a valid number.");
+
+                } catch (IllegalArgumentException e) {
+
+                    System.out.println(
+                            "Error: " + e.getMessage());
+                }
+            }
+        }
+
         input.close();
     }
 
-    // Display the main menu
-    private static void displayMenu() {
+    // Display currently available materials
+    private static void displayAvailableMaterials(
+            RecyclableMaterial[] materials) {
 
-        System.out.println("\n========== MAIN MENU ==========");
-        System.out.println("1. Submit recycling material");
-        System.out.println("2. Approve or reject a submission");
-        System.out.println("3. View points balance");
-        System.out.println("4. View recycling history");
-        System.out.println("5. Redeem a reward");
-        System.out.println("6. Exit");
-        System.out.print("Enter your choice: ");
+        System.out.println("\n--- Available Recycling Materials ---");
+
+        boolean found = false;
+
+        for (RecyclableMaterial material : materials) {
+
+            if (material != null) {
+                System.out.println(
+                        material.getMaterialID() + " - "
+                        + material.getClass().getSimpleName());
+
+                found = true;
+            }
+        }
+
+        if (!found) {
+            System.out.println("No materials are currently available.");
+        }
+    }
+
+    // Remove a material from Main's materials array
+    private static RecyclableMaterial[] removeMaterialFromArray(
+            RecyclableMaterial[] materials, String materialId) {
+
+        int remainingCount = 0;
+
+        for (RecyclableMaterial material : materials) {
+            if (material != null
+                    && !material.getMaterialID()
+                            .equalsIgnoreCase(materialId)) {
+                remainingCount++;
+            }
+        }
+
+        RecyclableMaterial[] updatedMaterials =
+                new RecyclableMaterial[remainingCount];
+
+        int index = 0;
+
+        for (RecyclableMaterial material : materials) {
+            if (material != null
+                    && !material.getMaterialID()
+                            .equalsIgnoreCase(materialId)) {
+                updatedMaterials[index++] = material;
+            }
+        }
+
+        return updatedMaterials;
     }
 
     // Submit recycling material
     private static boolean submitMaterial(
-            Scanner input, Recycler recycler,
-            RecyclableMaterial[] materials, int recordId) {
+            Scanner input,
+            Recycler recycler,
+            RecyclableMaterial[] materials,
+            int recordId) {
 
         System.out.println("\n--- Select Material ---");
-        System.out.println("1. Paper");
-        System.out.println("2. Plastic");
-        System.out.println("3. Metal");
+
+        int availableCount = 0;
+
+        for (RecyclableMaterial material : materials) {
+            if (material != null) {
+                availableCount++;
+                System.out.println(
+                        availableCount + ". "
+                        + material.getClass().getSimpleName()
+                        + " (" + material.getMaterialID() + ")");
+            }
+        }
+
+        if (availableCount == 0) {
+            System.out.println("No recycling materials are available.");
+            return false;
+        }
+
         System.out.print("Enter material choice: ");
 
         int choice = Integer.parseInt(
                 input.nextLine().trim());
 
-        if (choice < 1 || choice > materials.length) {
-
+        if (choice < 1 || choice > availableCount) {
             System.out.println("Invalid material choice.");
             return false;
+        }
+
+        // Find the selected material
+        RecyclableMaterial selectedMaterial = null;
+        int currentChoice = 0;
+
+        for (RecyclableMaterial material : materials) {
+            if (material != null) {
+                currentChoice++;
+
+                if (currentChoice == choice) {
+                    selectedMaterial = material;
+                    break;
+                }
+            }
         }
 
         System.out.print("Enter weight in kg: ");
@@ -188,20 +475,16 @@ public class Main {
         double weight = Double.parseDouble(
                 input.nextLine().trim());
 
-        if (!Double.isFinite(weight)
-                || !recycler.validateWeight(weight)) {
-
-            System.out.println(
-                    "Invalid weight. Weight must be positive and finite.");
+        if (!recycler.validateWeight(weight)) {
+            System.out.println("Invalid weight.");
             return false;
         }
 
         if (recycler.submitMaterial(
-                materials[choice - 1], weight, recordId)) {
+                selectedMaterial, weight, recordId)) {
 
-            System.out.println(
-                    "Submission successful! Record ID: " + recordId);
-
+            System.out.println("Submission successful!");
+            System.out.println("Record ID: " + recordId);
             System.out.println("Status: Pending");
 
             return true;
@@ -211,9 +494,10 @@ public class Main {
         return false;
     }
 
-    // Approve or reject a recycling submission
+    // Review recycling submission
     private static void reviewSubmission(
-            Scanner input, Recycler recycler,
+            Scanner input,
+            Recycler recycler,
             CollectionStaff staff) {
 
         System.out.println("\n--- Review Submission ---");
@@ -229,13 +513,11 @@ public class Main {
                 recycler.findRecordById(id);
 
         if (record == null) {
-
             System.out.println("Record not found.");
             return;
         }
 
         if (!"Pending".equals(record.getStatus())) {
-
             System.out.println(
                     "This submission has already been reviewed.");
             return;
@@ -243,7 +525,8 @@ public class Main {
 
         System.out.println("1. Approve");
         System.out.println("2. Reject");
-        System.out.print("Enter your choice: ");
+
+        System.out.print("Enter choice: ");
 
         int decision = Integer.parseInt(
                 input.nextLine().trim());
@@ -251,7 +534,6 @@ public class Main {
         if (decision == 1) {
 
             if (!staff.verifySubmission(record)) {
-
                 System.out.println("Verification failed.");
                 return;
             }
@@ -263,13 +545,12 @@ public class Main {
                 System.out.println("Submission approved.");
 
                 if (recycler.creditApprovedRecord(record)) {
-
-                    System.out.println("Points credited: "
+                    System.out.println(
+                            "Points credited: "
                             + record.getEarnedPoints());
                 }
 
             } else {
-
                 System.out.println("Approval failed.");
             }
 
@@ -277,24 +558,24 @@ public class Main {
 
             staff.rejectSubmission(record);
 
-            System.out.println("Status: "
-                    + record.getStatus());
+            System.out.println(
+                    "Status: " + record.getStatus());
 
         } else {
-
             System.out.println("Invalid choice.");
         }
     }
 
-    // Redeem an available reward
+    // Redeem reward
     private static void redeemReward(
-            Scanner input, Recycler recycler,
+            Scanner input,
+            Recycler recycler,
             Reward[] rewards) {
 
         System.out.println("\n--- Available Rewards ---");
 
-        System.out.println("Your points: "
-                + recycler.getPointsBalance());
+        System.out.println(
+                "Your points: " + recycler.getPointsBalance());
 
         for (int i = 0; i < rewards.length; i++) {
 
@@ -312,7 +593,6 @@ public class Main {
                 input.nextLine().trim());
 
         if (choice < 1 || choice > rewards.length) {
-
             System.out.println("Invalid reward choice.");
             return;
         }
@@ -321,8 +601,7 @@ public class Main {
 
         if (!reward.isAvailable()) {
 
-            System.out.println(
-                    "Sorry, this reward is out of stock.");
+            System.out.println("Reward is out of stock.");
 
         } else if (!reward.canRedeem(
                 recycler.getPointsBalance())) {
@@ -331,14 +610,14 @@ public class Main {
 
         } else if (recycler.redeemReward(reward)) {
 
-            System.out.println(
-                    "Reward redeemed successfully!");
+            System.out.println("Reward redeemed successfully!");
 
-            System.out.println("Remaining points: "
+            System.out.println(
+                    "Remaining points: "
                     + recycler.getPointsBalance());
 
-            System.out.println("Remaining stock: "
-                    + reward.getStock());
+            System.out.println(
+                    "Remaining stock: " + reward.getStock());
 
         } else {
 
